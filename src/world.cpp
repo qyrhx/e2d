@@ -72,7 +72,7 @@ bool World::load_tiled_map(const std::string &filename, const Entity::Id txtr_id
     fmt::println(stderr, "ERROR: Couldn't find the <tileset> field.");
     exit(1);
   }
-  const size_t fst_tile_id = tileset_info->Unsigned64Attribute("firstgid");
+  const unsigned fst_tile_id = tileset_info->UnsignedAttribute("firstgid");
 
   for (auto *layer = map->FirstChildElement("layer"); layer != nullptr;
        layer       = layer->NextSiblingElement("layer")) {
@@ -80,7 +80,7 @@ bool World::load_tiled_map(const std::string &filename, const Entity::Id txtr_id
     if (data_elem == nullptr) {
       fmt::println(stderr, "ERROR: Data node not found in <layer>.");
       fmt::println(stderr, "\t- Map file: {}", filename);
-      fmt::println(stderr, "\t- Layer id: {}", layer->Unsigned64Attribute("id"));
+      fmt::println(stderr, "\t- Layer id: {}", layer->UnsignedAttribute("id"));
       exit(1);
     }
     if (std::string("csv") != data_elem->Attribute("encoding")) {
@@ -88,8 +88,8 @@ bool World::load_tiled_map(const std::string &filename, const Entity::Id txtr_id
       exit(1);
     }
 
-    const size_t tile_w = map->Unsigned64Attribute("tilewidth");
-    const size_t tile_h = map->Unsigned64Attribute("tileheight");
+    const unsigned tile_w = map->UnsignedAttribute("tilewidth");
+    const unsigned tile_h = map->UnsignedAttribute("tileheight");
     const Texture *txtr = this->m_parent->spritesheets_manager.get_spritesheet(txtr_id);
     size_t x = 0, y = 0;
     const char *c = data_elem->GetText();
@@ -113,12 +113,12 @@ bool World::load_tiled_map(const std::string &filename, const Entity::Id txtr_id
         if (id >= fst_tile_id) {
           id -= fst_tile_id;
           Sprite s{};
-          s.sprite.setPosition(x * tile_w, y * tile_h);
+          s.sprite.setPosition({x * tile_w, y * tile_h});
           m_static_tiles.emplace(s.ntt.id, std::move(s));
           m_static_tiles.at(s.ntt.id).sprite.setTexture(txtr->txtr);
           const int mapx = (id % tile_w) * tile_w;
           const int mapy = id - id % tile_h;
-          m_static_tiles.at(s.ntt.id).sprite.setTextureRect({mapx, mapy, int(tile_w), int(tile_h)});
+          m_static_tiles.at(s.ntt.id).sprite.setTextureRect({{mapx, mapy}, {int(tile_w), int(tile_h)}});
         }
       }
     }

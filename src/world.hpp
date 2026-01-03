@@ -17,7 +17,6 @@ class World {
   World(Engine *parent);
   const std::vector<Entity::Id> get_characters() const;
   const std::vector<Entity::Id> get_static_tiles() const;
-  //** Creates a new character and return its id.
   Entity::Id new_character();
   bool is_valid_entity(Entity::Id id) const;
   Sprite *get_static_tile(const Entity::Id id);
